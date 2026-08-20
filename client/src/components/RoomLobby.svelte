@@ -7,9 +7,9 @@
   $: canStart = isHost && $roomPlayers.length === 2;
 </script>
 
-<div class="mx-auto max-w-lg px-6 py-16 text-center">
+<div class="mx-auto max-w-lg px-4 py-10 text-center sm:px-6 sm:py-16">
   <p class="text-sm uppercase tracking-widest text-slate-400">{$t('roomCode')}</p>
-  <h1 data-testid="room-code" class="mt-2 font-mono text-6xl font-bold tracking-widest text-gold">{$roomId}</h1>
+  <h1 data-testid="room-code" class="mt-2 font-mono text-5xl font-bold tracking-widest text-gold sm:text-6xl">{$roomId}</h1>
 
   <p class="mt-8 text-slate-400">{$t('shareCode')}</p>
 

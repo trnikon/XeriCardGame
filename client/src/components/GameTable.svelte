@@ -67,24 +67,26 @@
 </script>
 
 {#if state && myView && opponentView}
-  <div class="relative mx-auto flex min-h-[calc(100vh-3rem)] max-w-5xl flex-col px-4 py-4">
+  <div class="relative mx-auto flex min-h-[calc(100vh-3rem)] max-w-5xl flex-col px-3 py-3 sm:px-4 sm:py-4">
     <!-- Header: scoreboard + turn -->
     <header
-      class="flex items-center justify-between rounded-xl border border-white/10 bg-black/25 px-4 py-2 backdrop-blur-sm"
+      class="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-1.5 backdrop-blur-sm sm:px-4 sm:py-2"
     >
-      <div class="flex items-baseline gap-4">
-        <span class="font-display text-lg font-bold">{$playerName}</span>
-        <span data-testid="capture-me" class="text-sm text-white/70"
+      <div class="flex min-w-0 items-baseline gap-2 sm:gap-4">
+        <span class="truncate font-display text-base font-bold sm:text-lg">{$playerName}</span>
+        <span data-testid="capture-me" class="text-xs text-white/70 sm:text-sm"
           >{$t('captured', { n: myView.captureCount })}</span
         >
         {#if roundOver}
-          <span class="text-sm font-semibold text-gold">{$t('pts', { n: state.scores[me] })}</span>
+          <span class="text-xs font-semibold text-gold sm:text-sm">{$t('pts', { n: state.scores[me] })}</span>
         {/if}
       </div>
 
       <div
         data-testid="turn-indicator"
-        class="font-display text-base font-bold {isMyTurn && !roundOver ? 'animate-pulse text-gold' : 'text-white/80'}"
+        class="shrink-0 font-display text-sm font-bold sm:text-base {isMyTurn && !roundOver
+          ? 'animate-pulse text-gold'
+          : 'text-white/80'}"
       >
         {#if roundOver}
           {$t('roundOver')}
@@ -95,21 +97,21 @@
         {/if}
       </div>
 
-      <div class="flex items-baseline gap-4">
+      <div class="flex min-w-0 items-baseline gap-2 sm:gap-4">
         {#if roundOver}
-          <span class="text-sm font-semibold text-gold"
+          <span class="text-xs font-semibold text-gold sm:text-sm"
             >{$t('pts', { n: state.scores[opponent] })}</span
           >
         {/if}
-        <span data-testid="capture-opponent" class="text-sm text-white/70"
+        <span data-testid="capture-opponent" class="text-xs text-white/70 sm:text-sm"
           >{$t('captured', { n: opponentView.captureCount })}</span
         >
-        <span class="font-display text-lg font-bold">{opponentName}</span>
+        <span class="truncate font-display text-base font-bold sm:text-lg">{opponentName}</span>
       </div>
     </header>
 
     <!-- Opponent -->
-    <section class="mt-6 flex items-center justify-between">
+    <section class="mt-2 flex items-center justify-between sm:mt-6">
       <CapturePile view={opponentView} />
 
       <div class="flex items-end gap-1">
@@ -118,11 +120,13 @@
         {/each}
       </div>
 
-      <div class="w-32 text-right text-sm text-white/50">{$t('hand', { n: opponentView.handCount })}</div>
+      <div class="w-24 text-right text-xs text-white/50 sm:w-32 sm:text-sm"
+        >{$t('hand', { n: opponentView.handCount })}</div
+      >
     </section>
 
     <!-- Center: play pile (drop zone) -->
-    <section use:dropZone class="relative flex flex-1 items-center justify-center py-6">
+    <section use:dropZone class="relative flex flex-1 items-center justify-center py-2 sm:py-6">
       {#if $dragState && !roundOver}
         <div
           class="pointer-events-none absolute inset-4 rounded-3xl border-2 border-dashed transition-colors {$dropHover
@@ -140,12 +144,12 @@
 
       <div data-testid="play-pile" data-fx-anchor="pile" class="flex flex-col items-center gap-1">
         {#if state.playPile.length === 0}
-          <div class="flex h-24 w-16 items-center justify-center rounded-md border-2 border-dashed border-white/25"></div>
+          <div class="flex h-20 w-14 items-center justify-center rounded-md border-2 border-dashed border-white/25 sm:h-24 sm:w-16"></div>
         {:else}
           <div class="flex flex-col items-center">
             {#each state.playPile as card, i (card.id)}
               <div
-                class={i === 0 ? '' : '-mt-16'}
+                class={i === 0 ? '' : '-mt-12 sm:-mt-16'}
                 in:scale={{ duration: 140, start: 0.6 }}
                 out:scale={{ duration: 120 }}
               >
@@ -159,8 +163,8 @@
     </section>
 
     <!-- Me: talon (bottom-left) + hand + capture pile -->
-    <section class="flex items-end justify-between pb-4">
-      <div class="flex w-32 flex-col items-start gap-1">
+    <section class="flex items-end justify-between pb-2 sm:pb-4">
+      <div class="flex w-20 flex-col items-start gap-1 sm:w-32">
         {#if state.deckCount > 0}
           <Card card={null} size="sm" />
         {:else}
@@ -206,7 +210,7 @@
         colors={['#f7c948', '#fff3c4', '#ffd84d', '#ffffff', '#ff8c42']}
       />
       <div class="pointer-events-none fixed inset-0 z-[65] flex items-center justify-center">
-        <div key={fx.id} class="xeri-banner font-display text-8xl font-extrabold text-gold">
+        <div key={fx.id} class="xeri-banner font-display text-6xl font-extrabold text-gold sm:text-8xl">
           {$t('xeriFx')}
         </div>
       </div>
@@ -219,7 +223,7 @@
         colors={['#e2e8f0', '#cbd5e1', '#94a3b8']}
       />
       <div class="pointer-events-none fixed inset-0 z-[65] flex items-center justify-center">
-        <div key={fx.id} class="capture-banner font-display text-4xl font-bold text-white">
+        <div key={fx.id} class="capture-banner font-display text-3xl font-bold text-white sm:text-4xl">
           {$t('capturedFx')}
         </div>
       </div>
@@ -238,8 +242,8 @@
     <!-- Round-over overlay -->
     {#if roundOver}
       <div class="absolute inset-0 z-40 flex items-center justify-center bg-black/60">
-        <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-felt-dark/90 p-8 text-center shadow-2xl">
-          <h2 class="font-display text-3xl font-extrabold text-gold">{winnerLabel}</h2>
+        <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-felt-dark/90 p-5 text-center shadow-2xl sm:p-8">
+          <h2 class="font-display text-2xl font-extrabold text-gold sm:text-3xl">{winnerLabel}</h2>
 
           <div class="mt-6 grid grid-cols-2 gap-4">
             <div class="rounded-xl bg-black/30 p-3">

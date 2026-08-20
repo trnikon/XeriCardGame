@@ -19,9 +19,13 @@
   $: isRed = card !== null && (card.suit === 'hearts' || card.suit === 'diamonds');
   $: clickable = onPlay !== null;
   $: isDraggingThis = card !== null && $dragState?.cardId === card.id;
-  $: dims = size === 'lg' ? 'h-28 w-20' : size === 'sm' ? 'h-14 w-10' : 'h-24 w-16';
-  $: suitSize = size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-xs' : 'text-xl';
-  $: rankSize = size === 'lg' ? 'text-base' : size === 'sm' ? 'text-[10px]' : 'text-sm';
+  $: dims = size === 'lg'
+    ? 'h-20 w-14 sm:h-28 sm:w-20'
+    : size === 'sm'
+      ? 'h-14 w-10'
+      : 'h-20 w-14 sm:h-24 sm:w-16';
+  $: suitSize = size === 'lg' ? 'text-2xl sm:text-3xl' : size === 'sm' ? 'text-xs' : 'text-lg sm:text-xl';
+  $: rankSize = size === 'lg' ? 'text-sm sm:text-base' : size === 'sm' ? 'text-[10px]' : 'text-xs sm:text-sm';
 
   function onPointerDown(e: PointerEvent) {
     if (!clickable || !card) return;

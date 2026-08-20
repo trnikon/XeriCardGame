@@ -12,9 +12,14 @@ body,
 body {
   font-family: 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
   color: #f1f5f9;
+  overflow-x: hidden;
   background:
     radial-gradient(130% 90% at 50% -10%, #2f7a4d 0%, #1e5c3a 42%, #123a24 72%, #0b2b19 100%);
   background-attachment: fixed;
+}
+
+button {
+  touch-action: manipulation;
 }
 
 /* Vignette overlay for the table */

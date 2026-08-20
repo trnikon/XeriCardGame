@@ -7,9 +7,10 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 async function setupGame(
   browser: Browser,
   joinMethod: 'code' | 'list',
+  viewport?: { width: number; height: number },
 ): Promise<{ pageA: Page; pageB: Page; code: string }> {
-  const ctxA = await browser.newContext();
-  const ctxB = await browser.newContext();
+  const ctxA = await browser.newContext(viewport ? { viewport } : {});
+  const ctxB = await browser.newContext(viewport ? { viewport } : {});
   const pageA = await ctxA.newPage();
   const pageB = await ctxB.newPage();
 
@@ -127,4 +128,16 @@ test('language switcher translates the UI to Greek', async ({ page }) => {
 
   await page.getByTestId('lang-en').click();
   await expect(page.getByRole('button', { name: 'Create Room' })).toBeVisible();
+});
+
+test('game table fits a phone viewport without horizontal overflow', async ({ browser }) => {
+  const { pageA } = await setupGame(browser, 'code', { width: 390, height: 844 });
+
+  await expect(pageA.locator('[data-testid="my-hand"] button[data-card-id]')).toHaveCount(6);
+  await expect(pageA.getByTestId('turn-indicator')).toBeVisible();
+
+  const overflow = await pageA.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(overflow).toBe(false);
 });

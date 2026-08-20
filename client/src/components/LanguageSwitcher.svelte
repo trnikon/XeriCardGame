@@ -18,7 +18,7 @@
       data-testid="lang-{opt.code}"
       on:click={() => setLocale(opt.code)}
       aria-pressed={opt.code === $locale}
-      class="rounded-full px-3 py-1 text-xs font-bold transition {opt.code === $locale
+      class="rounded-full px-3 py-1.5 text-xs font-bold transition sm:text-sm {opt.code === $locale
         ? 'bg-gold text-felt-dark'
         : 'text-white/70 hover:text-white'}"
     >
