@@ -43,6 +43,25 @@ async function setupGame(
   return { pageA, pageB, code };
 }
 
+/** Drags the first card in `current`'s hand onto the play pile and returns its id. */
+async function dragFirstCard(current: Page): Promise<string> {
+  const card = current.locator('[data-testid="my-hand"] button[data-card-id]').first();
+  const cardId = (await card.getAttribute('data-card-id'))!;
+  const pile = current.getByTestId('play-pile');
+
+  // hover() waits for the deal animation to settle before we press the mouse.
+  await card.hover();
+  await current.mouse.down();
+
+  const pb = (await pile.boundingBox())!;
+  await current.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2, { steps: 12 });
+  await current.mouse.up();
+
+  // Wait until the played card leaves the hand (i.e. the move was applied).
+  await expect(current.locator(`[data-testid="my-hand"] [data-card-id="${cardId}"]`)).toHaveCount(0);
+  return cardId;
+}
+
 test('players can create a room, find it in the list, and start a game', async ({ browser }) => {
   const { pageA, pageB } = await setupGame(browser, 'list');
 
@@ -53,25 +72,23 @@ test('players can create a room, find it in the list, and start a game', async (
   // Exactly one player sees "Your turn" (the same random starter on both ends)
   const aTurn = (await pageA.getByTestId('turn-indicator').innerText()).trim();
   const bTurn = (await pageB.getByTestId('turn-indicator').innerText()).trim();
-  expect([aTurn, bTurn].filter((t) => t === 'Your turn')).toHaveLength(1);
+  expect([aTurn, bTurn].filter((t) => t.includes('Your turn'))).toHaveLength(1);
 });
 
-test('a full game plays to completion and can be restarted (join by code)', async ({ browser }) => {
+test('a full game plays to completion via drag-and-drop and can be restarted', async ({
+  browser,
+}) => {
   const { pageA, pageB } = await setupGame(browser, 'code');
 
-  // Drive the game to completion: whoever's turn it is plays their first card.
+  // Drive the game to completion: whoever's turn it is drags their first card to the pile.
   let moves = 0;
   while (moves < 100) {
     if (await pageA.getByRole('button', { name: 'Play Again' }).isVisible()) break;
 
     const aIndicator = (await pageA.getByTestId('turn-indicator').innerText()).trim();
-    const current = aIndicator === 'Your turn' ? pageA : pageB;
+    const current = aIndicator.includes('Your turn') ? pageA : pageB;
 
-    const card = current.locator('[data-testid="my-hand"] button[data-card-id]').first();
-    const cardId = await card.getAttribute('data-card-id');
-    await card.click();
-    // Wait until the played card leaves the hand (i.e. the move was applied).
-    await expect(current.locator(`[data-testid="my-hand"] [data-card-id="${cardId}"]`)).toHaveCount(0);
+    await dragFirstCard(current);
     moves++;
   }
   expect(moves).toBeLessThan(100);

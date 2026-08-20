@@ -1,7 +1,11 @@
 <script lang="ts">
+  import { scale } from 'svelte/transition';
+  import type { PlayerId } from '@xeri/shared';
   import { gameState, playerId, playerName, roomPlayers, playCard, playAgain, leaveRoom } from '../lib/store';
+  import { dropZone, dragState, dropHover } from '../lib/drag';
   import Card from './Card.svelte';
   import CapturePile from './CapturePile.svelte';
+  import Burst from './Burst.svelte';
 
   $: state = $gameState;
   $: me = $playerId ?? 0;
@@ -21,28 +25,68 @@
         ? 'You win!'
         : `${opponentName} wins!`;
 
-  function onPlay(cardId: string) {
-    if (isMyTurn) playCard(cardId);
+  // Card currently being dragged (for the floating ghost).
+  $: draggedCard = myView?.hand.find((c) => c.id === $dragState?.cardId) ?? null;
+
+  // --- Effects: detect xeri / capture / round-over from state deltas ---
+  type Fx = { id: number; kind: 'xeri' | 'capture'; player: PlayerId };
+  let fx: Fx | null = null;
+  let fxTimer: ReturnType<typeof setTimeout> | null = null;
+  let winFx = 0;
+  let winTimer: ReturnType<typeof setTimeout> | null = null;
+  let prev = { xeri: [0, 0], capture: [0, 0], phase: 'waiting' as string };
+
+  function triggerFx(kind: 'xeri' | 'capture', player: PlayerId) {
+    fx = { id: (fx?.id ?? 0) + 1, kind, player };
+    if (fxTimer) clearTimeout(fxTimer);
+    fxTimer = setTimeout(() => (fx = null), kind === 'xeri' ? 1600 : 1150);
+  }
+
+  $: if (state) {
+    const xeri = [state.players[0].xeriPile.length, state.players[1].xeriPile.length];
+    const capture = [state.players[0].captureCount, state.players[1].captureCount];
+
+    if (state.phase === 'playing' && prev.phase !== 'playing') {
+      // Fresh round: baseline, no fx.
+      prev = { xeri, capture, phase: state.phase };
+    } else {
+      if (xeri[0] > prev.xeri[0]) triggerFx('xeri', 0);
+      else if (xeri[1] > prev.xeri[1]) triggerFx('xeri', 1);
+      else if (capture[0] > prev.capture[0]) triggerFx('capture', 0);
+      else if (capture[1] > prev.capture[1]) triggerFx('capture', 1);
+
+      if (prev.phase === 'playing' && state.phase === 'roundOver') {
+        winFx++;
+        if (winTimer) clearTimeout(winTimer);
+        winTimer = setTimeout(() => (winFx = 0), 5000);
+      }
+      prev = { xeri, capture, phase: state.phase };
+    }
   }
 </script>
 
 {#if state && myView && opponentView}
   <div class="relative mx-auto flex min-h-screen max-w-5xl flex-col px-4 py-4">
     <!-- Header: scoreboard + turn -->
-    <header class="flex items-center justify-between rounded-lg bg-slate-800/60 px-4 py-2">
+    <header
+      class="flex items-center justify-between rounded-xl border border-white/10 bg-black/25 px-4 py-2 backdrop-blur-sm"
+    >
       <div class="flex items-baseline gap-4">
-        <span class="font-semibold">{$playerName}</span>
-        <span data-testid="capture-me" class="text-sm text-slate-400">captured {myView.captureCount}</span>
+        <span class="font-display text-lg font-bold">{$playerName}</span>
+        <span data-testid="capture-me" class="text-sm text-white/70">captured {myView.captureCount}</span>
         {#if roundOver}
           <span class="text-sm font-semibold text-gold">{state.scores[me]} pts</span>
         {/if}
       </div>
 
-      <div data-testid="turn-indicator" class="text-sm font-semibold text-gold">
+      <div
+        data-testid="turn-indicator"
+        class="font-display text-base font-bold {isMyTurn && !roundOver ? 'animate-pulse text-gold' : 'text-white/80'}"
+      >
         {#if roundOver}
           Round over
         {:else if isMyTurn}
-          Your turn
+          ★ Your turn
         {:else}
           {opponentName}'s turn
         {/if}
@@ -52,8 +96,10 @@
         {#if roundOver}
           <span class="text-sm font-semibold text-gold">{state.scores[opponent]} pts</span>
         {/if}
-        <span data-testid="capture-opponent" class="text-sm text-slate-400">captured {opponentView.captureCount}</span>
-        <span class="font-semibold">{opponentName}</span>
+        <span data-testid="capture-opponent" class="text-sm text-white/70"
+          >captured {opponentView.captureCount}</span
+        >
+        <span class="font-display text-lg font-bold">{opponentName}</span>
       </div>
     </header>
 
@@ -67,24 +113,43 @@
         {/each}
       </div>
 
-      <div class="w-32 text-right text-sm text-slate-400">hand · {opponentView.handCount}</div>
+      <div class="w-32 text-right text-sm text-white/50">hand · {opponentView.handCount}</div>
     </section>
 
-    <!-- Center: play pile (all cards face-up, top card on top) -->
-    <section class="flex flex-1 items-center justify-center py-6">
-      <div data-testid="play-pile" class="flex flex-col items-center gap-1">
+    <!-- Center: play pile (drop zone) -->
+    <section use:dropZone class="relative flex flex-1 items-center justify-center py-6">
+      {#if $dragState && !roundOver}
+        <div
+          class="pointer-events-none absolute inset-4 rounded-3xl border-2 border-dashed transition-colors {$dropHover
+            ? 'border-gold bg-gold/10'
+            : 'border-white/20'}"
+        ></div>
+        <div
+          class="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 font-display text-sm font-bold {$dropHover
+            ? 'text-gold'
+            : 'text-white/60'}"
+        >
+          {$dropHover ? 'Release to play!' : 'Drag a card here'}
+        </div>
+      {/if}
+
+      <div data-testid="play-pile" data-fx-anchor="pile" class="flex flex-col items-center gap-1">
         {#if state.playPile.length === 0}
-          <div class="h-24 w-16 rounded-md border-2 border-dashed border-slate-600"></div>
+          <div class="flex h-24 w-16 items-center justify-center rounded-md border-2 border-dashed border-white/25"></div>
         {:else}
           <div class="flex flex-col items-center">
             {#each state.playPile as card, i (card.id)}
-              <div class={i === 0 ? '' : '-mt-16'}>
+              <div
+                class={i === 0 ? '' : '-mt-16'}
+                in:scale={{ duration: 140, start: 0.6 }}
+                out:scale={{ duration: 120 }}
+              >
                 <Card {card} size="md" />
               </div>
             {/each}
           </div>
         {/if}
-        <span class="text-xs text-slate-400">Pile · {state.playPile.length}</span>
+        <span class="text-xs font-semibold text-white/50">Pile · {state.playPile.length}</span>
       </div>
     </section>
 
@@ -94,18 +159,19 @@
         {#if state.deckCount > 0}
           <Card card={null} size="sm" />
         {:else}
-          <div class="h-14 w-10 rounded-md border-2 border-dashed border-slate-600"></div>
+          <div class="h-14 w-10 rounded-md border-2 border-dashed border-white/20"></div>
         {/if}
-        <span data-testid="deck-count" class="text-xs text-slate-400">Talon · {state.deckCount}</span>
+        <span data-testid="deck-count" class="text-xs text-white/50">Talon · {state.deckCount}</span>
       </div>
 
       <div data-testid="my-hand" class="flex -space-x-3">
-        {#each myView.hand as card (card.id)}
+        {#each myView.hand as card, i (card.id)}
           <Card
             {card}
             size="lg"
-            onClick={isMyTurn ? () => onPlay(card.id) : null}
+            onPlay={isMyTurn ? () => playCard(card.id) : null}
             highlight={isMyTurn}
+            dealDelay={i * 45}
           />
         {/each}
       </div>
@@ -113,33 +179,84 @@
       <CapturePile view={myView} />
     </section>
 
+    <!-- Drag ghost (follows the pointer) -->
+    {#if $dragState && draggedCard}
+      <div
+        class="pointer-events-none fixed z-[60]"
+        style="left:{$dragState.x}px;top:{$dragState.y}px;transform:translate(-50%,-62%) rotate(-4deg) scale(1.08);filter:drop-shadow(0 20px 30px rgba(0,0,0,0.5));"
+      >
+        <Card card={draggedCard} size="lg" />
+      </div>
+    {/if}
+
+    <!-- Xeri / capture fx -->
+    {#if fx?.kind === 'xeri'}
+      <Burst
+        key={fx.id}
+        variant="burst"
+        count={34}
+        anchor="[data-fx-anchor='pile']"
+        colors={['#f7c948', '#fff3c4', '#ffd84d', '#ffffff', '#ff8c42']}
+      />
+      <div class="pointer-events-none fixed inset-0 z-[65] flex items-center justify-center">
+        <div key={fx.id} class="xeri-banner font-display text-8xl font-extrabold text-gold">
+          XERI!
+        </div>
+      </div>
+    {:else if fx?.kind === 'capture'}
+      <Burst
+        key={fx.id}
+        variant="burst"
+        count={18}
+        anchor="[data-fx-anchor='pile']"
+        colors={['#e2e8f0', '#cbd5e1', '#94a3b8']}
+      />
+      <div class="pointer-events-none fixed inset-0 z-[65] flex items-center justify-center">
+        <div key={fx.id} class="capture-banner font-display text-4xl font-bold text-white">
+          Captured!
+        </div>
+      </div>
+    {/if}
+
+    <!-- Win confetti -->
+    {#if winFx > 0}
+      <Burst
+        key={winFx}
+        variant="confetti"
+        count={120}
+        colors={['#f7c948', '#ff8c42', '#4ade80', '#60a5fa', '#f472b6', '#ffffff']}
+      />
+    {/if}
+
     <!-- Round-over overlay -->
     {#if roundOver}
-      <div class="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80">
-        <div class="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-8 text-center shadow-2xl">
-          <h2 class="font-display text-3xl font-bold text-gold">{winnerLabel}</h2>
+      <div class="absolute inset-0 z-40 flex items-center justify-center bg-black/60">
+        <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-felt-dark/90 p-8 text-center shadow-2xl">
+          <h2 class="font-display text-3xl font-extrabold text-gold">{winnerLabel}</h2>
 
           <div class="mt-6 grid grid-cols-2 gap-4">
-            <div class="rounded-lg bg-slate-800 p-3">
-              <p class="text-sm text-slate-400">{$playerName}</p>
-              <p data-testid="score-me" class="mt-1 text-2xl font-bold">{state.scores[me]}</p>
+            <div class="rounded-xl bg-black/30 p-3">
+              <p class="text-sm text-white/70">{$playerName}</p>
+              <p data-testid="score-me" class="mt-1 font-display text-2xl font-bold">{state.scores[me]}</p>
             </div>
-            <div class="rounded-lg bg-slate-800 p-3">
-              <p class="text-sm text-slate-400">{opponentName}</p>
-              <p data-testid="score-opponent" class="mt-1 text-2xl font-bold">{state.scores[opponent]}</p>
+            <div class="rounded-xl bg-black/30 p-3">
+              <p class="text-sm text-white/70">{opponentName}</p>
+              <p data-testid="score-opponent" class="mt-1 font-display text-2xl font-bold"
+                >{state.scores[opponent]}</p
+              >
             </div>
           </div>
 
           <button
             on:click={playAgain}
-            class="mt-8 w-full rounded-lg bg-gold py-3 text-lg font-semibold text-slate-900 transition hover:brightness-110"
+            class="mt-8 w-full rounded-xl bg-gold py-3 font-display text-lg font-bold text-felt-dark shadow-glow transition hover:brightness-110"
           >
             Play Again
           </button>
 
           <button
             on:click={leaveRoom}
-            class="mt-3 w-full rounded-lg border border-slate-600 py-2 text-slate-300 transition hover:bg-slate-800"
+            class="mt-3 w-full rounded-xl border border-white/15 py-2 text-white/80 transition hover:bg-black/30"
           >
             Leave Room
           </button>
