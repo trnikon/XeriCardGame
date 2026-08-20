@@ -146,10 +146,10 @@
         {#if state.playPile.length === 0}
           <div class="flex h-24 w-16 items-center justify-center rounded-md border-2 border-dashed border-white/25"></div>
         {:else}
-          <div class="flex flex-col items-center">
+          <div class="flex flex-row items-center">
             {#each state.playPile as card, i (card.id)}
               <div
-                class={i === 0 ? '' : '-mt-6'}
+                class={i === 0 ? '' : '-ml-7'}
                 in:scale={{ duration: 140, start: 0.6 }}
                 out:scale={{ duration: 120 }}
               >

@@ -24,7 +24,7 @@
     : size === 'sm'
       ? 'h-14 w-10'
       : size === 'xs'
-        ? 'h-14 w-16'
+        ? 'h-24 w-16'
         : 'h-24 w-16';
   $: suitSize = size === 'lg'
     ? 'text-3xl'
