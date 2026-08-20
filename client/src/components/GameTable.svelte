@@ -33,13 +33,13 @@
     <header class="flex items-center justify-between rounded-lg bg-slate-800/60 px-4 py-2">
       <div class="flex items-baseline gap-4">
         <span class="font-semibold">{$playerName}</span>
-        <span class="text-sm text-slate-400">captured {myView.captureCount}</span>
+        <span data-testid="capture-me" class="text-sm text-slate-400">captured {myView.captureCount}</span>
         {#if roundOver}
           <span class="text-sm font-semibold text-gold">{state.scores[me]} pts</span>
         {/if}
       </div>
 
-      <div class="text-sm font-semibold text-gold">
+      <div data-testid="turn-indicator" class="text-sm font-semibold text-gold">
         {#if roundOver}
           Round over
         {:else if isMyTurn}
@@ -53,7 +53,7 @@
         {#if roundOver}
           <span class="text-sm font-semibold text-gold">{state.scores[opponent]} pts</span>
         {/if}
-        <span class="text-sm text-slate-400">captured {opponentView.captureCount}</span>
+        <span data-testid="capture-opponent" class="text-sm text-slate-400">captured {opponentView.captureCount}</span>
         <span class="font-semibold">{opponentName}</span>
       </div>
     </header>
@@ -79,7 +79,7 @@
         {:else}
           <div class="h-24 w-16 rounded-md border-2 border-dashed border-slate-600"></div>
         {/if}
-        <span class="text-xs text-slate-400">Talon · {state.deckCount}</span>
+        <span data-testid="deck-count" class="text-xs text-slate-400">Talon · {state.deckCount}</span>
       </div>
 
       <div class="flex flex-col items-center gap-1">
@@ -96,7 +96,7 @@
     <section class="flex items-center justify-between pb-4">
       <div class="w-32 text-sm text-slate-400">hand · {myView.hand.length}</div>
 
-      <div class="flex -space-x-3">
+      <div data-testid="my-hand" class="flex -space-x-3">
         {#each myView.hand as card (card.id)}
           <Card
             {card}
@@ -119,11 +119,11 @@
           <div class="mt-6 grid grid-cols-2 gap-4">
             <div class="rounded-lg bg-slate-800 p-3">
               <p class="text-sm text-slate-400">{$playerName}</p>
-              <p class="mt-1 text-2xl font-bold">{state.scores[me]}</p>
+              <p data-testid="score-me" class="mt-1 text-2xl font-bold">{state.scores[me]}</p>
             </div>
             <div class="rounded-lg bg-slate-800 p-3">
               <p class="text-sm text-slate-400">{opponentName}</p>
-              <p class="mt-1 text-2xl font-bold">{state.scores[opponent]}</p>
+              <p data-testid="score-opponent" class="mt-1 text-2xl font-bold">{state.scores[opponent]}</p>
             </div>
           </div>
 

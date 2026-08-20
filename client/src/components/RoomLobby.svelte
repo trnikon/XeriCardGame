@@ -8,7 +8,7 @@
 
 <div class="mx-auto max-w-lg px-6 py-16 text-center">
   <p class="text-sm uppercase tracking-widest text-slate-400">Room Code</p>
-  <h1 class="mt-2 font-mono text-6xl font-bold tracking-widest text-gold">{$roomId}</h1>
+  <h1 data-testid="room-code" class="mt-2 font-mono text-6xl font-bold tracking-widest text-gold">{$roomId}</h1>
 
   <p class="mt-8 text-slate-400">Share this code with a friend, or wait for them to join.</p>
 

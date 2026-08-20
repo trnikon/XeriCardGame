@@ -26,6 +26,7 @@
   <button
     type="button"
     disabled={!clickable}
+    data-card-id={card.id}
     on:click={() => onClick?.()}
     class="{dims} relative select-none rounded-md border border-slate-300 bg-white text-left shadow-md {isRed
       ? 'text-red-600'
