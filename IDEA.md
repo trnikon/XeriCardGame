@@ -1,0 +1,25 @@
+This is a web implementation of the card game Xeri. 
+
+DESCRIPTION
+
+Xeri is played by two players whose goal is to collect the most points by capturing cards from the table. A standard international 52-card deck is used. Each player is then dealt 6 cards and another 4 are dealt on the table to begin the play pile. The four cards of the play pile cards are dealt face-up, one on top of the other, the first card from the deck becoming the bottom card of the pile, the fourth becoming the top card. If the top two cards of the play pile are equal in rank, or if the top card is a Jack, the play pile is shuffled into the deck and a new one is formed. The rest of the deck is set aside and used as a talon (stock pile), from which more cards are dealt when required. A random player plays first and the turn to play alternates between the two players. In the next match, another player plays first. On their turn, each player must play a card on top of the play pile. If the played card is of the same rank as the card immediately below it (for example a King is played on a King or a 7 on a 7), the player captures the entire play pile and places it face down in front of him in his pile of captured cards. The captured cards may not be looked at again until the end of the round.
+If the played card is a Jack and the play pile is not empty, the player captures the entire play pile irrespective of the rank of the card below it, and adds it to his capture pile as above.
+If the played card is not a Jack and does not match the top card of the play pile, it is simply laid face-up on top of the play pile, and it is now the next player’s turn.
+If the table is empty, the played card is placed face up on the table to start a new play pile, and may be captured "xeri" (see below) if the next player can match it. Play continues until both players' hands are depleted. When that happens, the game deals a new 6 cards from the talon to each player to start a new hand. The player that played first at the start of the game also playes first each round. This continues until the talon is depleted. When the talon and both players’ hands are all depleted, any cards left on the board are taken by the player who last captured any cards from the table. The round is over at this point. The “Xeri”
+
+If there is just one card in the play pile and the next player captures the card by matching its rank (not by playing a Jack, unless the lone card is also a Jack), then that player is said to have captured the lone card “xeri”. In that case, the lone card is placed face-up under the player’s capture pile and perpendicular to it, so that about half the card is visible, as a reminder that it has been captured “xeri” and scores extra points. The card still counts as one of the player’s captured cards. A player may capture any amount of “xeri” during play. coring
+
+Once the round ends, each player accumulates points based on the cards they have captured. There are 25 points in total, plus any additional points scored by any “xeri” the player has captured. The points are awarded as follows:
+
+    3 points for “the cards”: Awarded to the player who has captured the most cards. In the event that both players capture exactly 26 cards, the cards are said to be “split” and no player earns any points for “the cards”.
+    1 point for each Ace, King, Queen, Jack or 10 the player has captured (20 points in total)
+    1 additional point for “the good 10”: Awarded to the player who captures the 10 of diamonds. Thus, this card counts for 2 points in total (1 for being a 10 and another one for being the “good 10”)
+    1 point for “the good 2”: Awarded to the player who captures the 2 of clubs.
+
+In addition, each player scores an extra 10 points for each “xeri” capture they have made. In the rare event that this “xeri” is a Jack, 20 points are awarded instead of 10. Remember that a “xeri” is still considered as a captured card as well. For example, if a player captures the 10 of diamonds as “xeri”, it counts towards their card total for “the cards”, earns them 2 points, one for being a 10 and another for being the “good 10” and gives them an additional 10 points for being a “xeri”. The player who scores the majority of these points wins the round
+
+TECHNOLOGY
+The game should be able to be played in real time from 2 different web browsers. There should be a game lobby where people can start rooms other people can join in order to play a match with them. The UI should function similarly to the game Hearthstone by Blizzard.  Use Websockets for real time communication, Tailwind CSS for the frontend, and Three.js if you need 3D. Write tests with Playwright. Use Node.js for the backend api server. It would be good if you would use Svelte for the frontend. You can use popular 3rd party libraries if you want.
+
+CODE STANDARDS
+Try to use clean architecture and best practices when writting the code. Use clean code, split into small undestandable modules and seperate logic to different files. Use common design patterns if you need to. Try to make the code fast, simple, understandable, expandable and modular.
