@@ -2,6 +2,7 @@
   import { scale } from 'svelte/transition';
   import type { PlayerId } from '@xeri/shared';
   import { gameState, playerId, playerName, roomPlayers, playCard, playAgain, leaveRoom } from '../lib/store';
+  import { t } from '../lib/i18n';
   import { dropZone, dragState, dropHover } from '../lib/drag';
   import Card from './Card.svelte';
   import CapturePile from './CapturePile.svelte';
@@ -20,10 +21,10 @@
   $: winnerLabel = !state
     ? ''
     : state.winner === null
-      ? "It's a tie!"
+      ? $t('tie')
       : state.winner === me
-        ? 'You win!'
-        : `${opponentName} wins!`;
+        ? $t('youWin')
+        : $t('theyWin', { name: opponentName });
 
   // Card currently being dragged (for the floating ghost).
   $: draggedCard = myView?.hand.find((c) => c.id === $dragState?.cardId) ?? null;
@@ -66,16 +67,18 @@
 </script>
 
 {#if state && myView && opponentView}
-  <div class="relative mx-auto flex min-h-screen max-w-5xl flex-col px-4 py-4">
+  <div class="relative mx-auto flex min-h-[calc(100vh-3rem)] max-w-5xl flex-col px-4 py-4">
     <!-- Header: scoreboard + turn -->
     <header
       class="flex items-center justify-between rounded-xl border border-white/10 bg-black/25 px-4 py-2 backdrop-blur-sm"
     >
       <div class="flex items-baseline gap-4">
         <span class="font-display text-lg font-bold">{$playerName}</span>
-        <span data-testid="capture-me" class="text-sm text-white/70">captured {myView.captureCount}</span>
+        <span data-testid="capture-me" class="text-sm text-white/70"
+          >{$t('captured', { n: myView.captureCount })}</span
+        >
         {#if roundOver}
-          <span class="text-sm font-semibold text-gold">{state.scores[me]} pts</span>
+          <span class="text-sm font-semibold text-gold">{$t('pts', { n: state.scores[me] })}</span>
         {/if}
       </div>
 
@@ -84,20 +87,22 @@
         class="font-display text-base font-bold {isMyTurn && !roundOver ? 'animate-pulse text-gold' : 'text-white/80'}"
       >
         {#if roundOver}
-          Round over
+          {$t('roundOver')}
         {:else if isMyTurn}
-          ★ Your turn
+          ★ {$t('yourTurn')}
         {:else}
-          {opponentName}'s turn
+          {$t('theirTurn', { name: opponentName })}
         {/if}
       </div>
 
       <div class="flex items-baseline gap-4">
         {#if roundOver}
-          <span class="text-sm font-semibold text-gold">{state.scores[opponent]} pts</span>
+          <span class="text-sm font-semibold text-gold"
+            >{$t('pts', { n: state.scores[opponent] })}</span
+          >
         {/if}
         <span data-testid="capture-opponent" class="text-sm text-white/70"
-          >captured {opponentView.captureCount}</span
+          >{$t('captured', { n: opponentView.captureCount })}</span
         >
         <span class="font-display text-lg font-bold">{opponentName}</span>
       </div>
@@ -113,7 +118,7 @@
         {/each}
       </div>
 
-      <div class="w-32 text-right text-sm text-white/50">hand · {opponentView.handCount}</div>
+      <div class="w-32 text-right text-sm text-white/50">{$t('hand', { n: opponentView.handCount })}</div>
     </section>
 
     <!-- Center: play pile (drop zone) -->
@@ -129,7 +134,7 @@
             ? 'text-gold'
             : 'text-white/60'}"
         >
-          {$dropHover ? 'Release to play!' : 'Drag a card here'}
+          {$dropHover ? $t('releaseToPlay') : $t('dragHere')}
         </div>
       {/if}
 
@@ -149,7 +154,7 @@
             {/each}
           </div>
         {/if}
-        <span class="text-xs font-semibold text-white/50">Pile · {state.playPile.length}</span>
+        <span class="text-xs font-semibold text-white/50">{$t('pile', { n: state.playPile.length })}</span>
       </div>
     </section>
 
@@ -161,7 +166,9 @@
         {:else}
           <div class="h-14 w-10 rounded-md border-2 border-dashed border-white/20"></div>
         {/if}
-        <span data-testid="deck-count" class="text-xs text-white/50">Talon · {state.deckCount}</span>
+        <span data-testid="deck-count" class="text-xs text-white/50"
+          >{$t('talon', { n: state.deckCount })}</span
+        >
       </div>
 
       <div data-testid="my-hand" class="flex -space-x-3">
@@ -200,7 +207,7 @@
       />
       <div class="pointer-events-none fixed inset-0 z-[65] flex items-center justify-center">
         <div key={fx.id} class="xeri-banner font-display text-8xl font-extrabold text-gold">
-          XERI!
+          {$t('xeriFx')}
         </div>
       </div>
     {:else if fx?.kind === 'capture'}
@@ -213,7 +220,7 @@
       />
       <div class="pointer-events-none fixed inset-0 z-[65] flex items-center justify-center">
         <div key={fx.id} class="capture-banner font-display text-4xl font-bold text-white">
-          Captured!
+          {$t('capturedFx')}
         </div>
       </div>
     {/if}
@@ -251,14 +258,14 @@
             on:click={playAgain}
             class="mt-8 w-full rounded-xl bg-gold py-3 font-display text-lg font-bold text-felt-dark shadow-glow transition hover:brightness-110"
           >
-            Play Again
+            {$t('playAgain')}
           </button>
 
           <button
             on:click={leaveRoom}
             class="mt-3 w-full rounded-xl border border-white/15 py-2 text-white/80 transition hover:bg-black/30"
           >
-            Leave Room
+            {$t('leaveRoom')}
           </button>
         </div>
       </div>

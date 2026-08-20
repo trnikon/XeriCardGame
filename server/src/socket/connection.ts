@@ -1,6 +1,6 @@
 import type { Server, Socket } from 'socket.io';
 import { winnerOf } from '@xeri/shared';
-import type { ClientMessage, ServerEvent } from '@xeri/shared';
+import type { ClientMessage, ErrorCode, ServerEvent } from '@xeri/shared';
 import { applyAction, createGame } from '../game/engine';
 import { toPublicState } from '../game/view';
 import type { Room } from '../rooms/Room';
@@ -11,7 +11,7 @@ export function registerConnection(io: Server, socket: Socket, roomManager: Room
   socket.on('message', (raw: unknown) => {
     const msg = parseMessage(raw);
     if (!msg) {
-      send(socket, { type: 'error', message: 'Invalid message' });
+      sendError(socket, 'invalidMessage', 'Invalid message');
       return;
     }
     handleMessage(io, socket, roomManager, msg);
@@ -41,7 +41,7 @@ function handleMessage(io: Server, socket: Socket, roomManager: RoomManager, msg
 
 function handleCreateRoom(socket: Socket, roomManager: RoomManager, playerName: string): void {
   if (roomManager.roomOfSocket(socket.id)) {
-    send(socket, { type: 'error', message: 'Already in a room' });
+    sendError(socket, 'alreadyInRoom', 'Already in a room');
     return;
   }
   const { room, playerId } = roomManager.createRoom(socket.id, playerName);
@@ -57,7 +57,7 @@ function handleJoinRoom(
   playerName: string,
 ): void {
   if (roomManager.roomOfSocket(socket.id)) {
-    send(socket, { type: 'error', message: 'Already in a room' });
+    sendError(socket, 'alreadyInRoom', 'Already in a room');
     return;
   }
   try {
@@ -70,24 +70,24 @@ function handleJoinRoom(
       sendTo(io, host.id, { type: 'playerJoined', players: room.names() });
     }
   } catch (e) {
-    send(socket, { type: 'error', message: (e as Error).message });
+    sendError(socket, errorCodeOf((e as Error).message), (e as Error).message);
   }
 }
 
 function handleStartGame(io: Server, socket: Socket, roomManager: RoomManager): void {
   const found = roomManager.roomOfSocket(socket.id);
   if (!found) {
-    send(socket, { type: 'error', message: 'Not in a room' });
+    sendError(socket, 'notInRoom', 'Not in a room');
     return;
   }
   const { room, playerId } = found;
 
   if (playerId !== 0) {
-    send(socket, { type: 'error', message: 'Only the host can start the game' });
+    sendError(socket, 'hostOnly', 'Only the host can start the game');
     return;
   }
   if (!room.isFull) {
-    send(socket, { type: 'error', message: 'Waiting for another player' });
+    sendError(socket, 'waitingPlayer', 'Waiting for another player');
     return;
   }
 
@@ -99,19 +99,19 @@ function handleStartGame(io: Server, socket: Socket, roomManager: RoomManager): 
 function handlePlayCard(io: Server, socket: Socket, roomManager: RoomManager, cardId: string): void {
   const found = roomManager.roomOfSocket(socket.id);
   if (!found) {
-    send(socket, { type: 'error', message: 'Not in a room' });
+    sendError(socket, 'notInRoom', 'Not in a room');
     return;
   }
   const { room, playerId } = found;
   if (!room.game) {
-    send(socket, { type: 'error', message: 'Game has not started' });
+    sendError(socket, 'gameNotStarted', 'Game has not started');
     return;
   }
 
   try {
     room.game = applyAction(room.game, { type: 'PLAY_CARD', playerId, cardId });
   } catch (e) {
-    send(socket, { type: 'error', message: (e as Error).message });
+    sendError(socket, errorCodeOf((e as Error).message), (e as Error).message);
     return;
   }
 
@@ -121,12 +121,12 @@ function handlePlayCard(io: Server, socket: Socket, roomManager: RoomManager, ca
 function handlePlayAgain(io: Server, socket: Socket, roomManager: RoomManager): void {
   const found = roomManager.roomOfSocket(socket.id);
   if (!found) {
-    send(socket, { type: 'error', message: 'Not in a room' });
+    sendError(socket, 'notInRoom', 'Not in a room');
     return;
   }
   const { room } = found;
   if (!room.started || !room.game || room.game.phase !== 'roundOver') {
-    send(socket, { type: 'error', message: 'Cannot restart right now' });
+    sendError(socket, 'cannotRestart', 'Cannot restart right now');
     return;
   }
 
@@ -177,6 +177,17 @@ function broadcastGame(io: Server, room: Room, eventType: 'gameStarted' | 'state
       if (player) sendTo(io, player.id, roundOver);
     }
   }
+}
+
+function errorCodeOf(message: string): ErrorCode {
+  if (message === 'Room is full') return 'roomFull';
+  if (message === 'Room not found') return 'roomNotFound';
+  if (message === 'Invalid action for the current game state') return 'invalidAction';
+  return 'unknown';
+}
+
+function sendError(socket: Socket, code: ErrorCode, message: string): void {
+  send(socket, { type: 'error', code, message });
 }
 
 function send(socket: Socket, event: ServerEvent): void {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { PublicPlayerView } from '@xeri/shared';
+  import { t } from '../lib/i18n';
   import Card from './Card.svelte';
 
   export let view: PublicPlayerView;
@@ -26,7 +27,7 @@
   {/if}
 
   {#each view.xeriPile as xeri (xeri.id)}
-    <div title="xeri">
+    <div title={$t('xeriTooltip')}>
       <Card card={xeri} size="sm" />
     </div>
   {/each}

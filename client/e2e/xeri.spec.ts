@@ -119,3 +119,12 @@ test('a full game plays to completion via drag-and-drop and can be restarted', a
   await expect(pageA.locator('[data-testid="my-hand"] button[data-card-id]')).toHaveCount(6);
   await expect(pageA.getByTestId('deck-count')).toHaveText(/Talon · 36/);
 });
+
+test('language switcher translates the UI to Greek', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('lang-el').click();
+  await expect(page.getByRole('button', { name: 'Δημιουργία δωματίου' })).toBeVisible();
+
+  await page.getByTestId('lang-en').click();
+  await expect(page.getByRole('button', { name: 'Create Room' })).toBeVisible();
+});

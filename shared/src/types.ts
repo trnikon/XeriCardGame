@@ -50,6 +50,19 @@ export type ClientMessage =
   | { type: 'playCard'; cardId: string }
   | { type: 'playAgain' };
 
+export type ErrorCode =
+  | 'invalidMessage'
+  | 'alreadyInRoom'
+  | 'notInRoom'
+  | 'hostOnly'
+  | 'waitingPlayer'
+  | 'gameNotStarted'
+  | 'cannotRestart'
+  | 'roomFull'
+  | 'roomNotFound'
+  | 'invalidAction'
+  | 'unknown';
+
 export type ServerEvent =
   | { type: 'roomCreated'; roomId: string; playerId: PlayerId }
   | { type: 'roomJoined'; roomId: string; playerId: PlayerId; players: string[] }
@@ -58,4 +71,4 @@ export type ServerEvent =
   | { type: 'gameStarted'; state: PublicGameState }
   | { type: 'stateUpdate'; state: PublicGameState }
   | { type: 'roundOver'; scores: [number, number]; winner: PlayerId | null }
-  | { type: 'error'; message: string };
+  | { type: 'error'; code: ErrorCode; message: string };

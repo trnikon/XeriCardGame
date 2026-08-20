@@ -9,6 +9,7 @@ A real-time, two-player web implementation of the Greek card game **Xeri**, play
 - **Drag-and-drop** play: drag a card onto the pile (a quick tap also works).
 - **Playful UI**: felt table, floating card-suit backdrop, deal/capture animations, card shadows, xeri particle bursts, and win confetti.
 - **Single round** with a "Play Again" button.
+- **i18n**: English (default) + Greek, with a language switcher in the header.
 
 ## Stack
 

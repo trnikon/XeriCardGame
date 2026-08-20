@@ -1,6 +1,7 @@
 import { writable } from 'svelte/store';
 import type { PlayerId, PublicGameState, ServerEvent } from '@xeri/shared';
 import { connectSocket, send } from './socket';
+import { translate, errorText } from './i18n';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected';
 
@@ -40,7 +41,7 @@ export function init(): void {
         roomPlayers.set(event.players);
         break;
       case 'playerLeft':
-        showError(`${event.playerName} left the game`);
+        showError(translate('playerLeft', { name: event.playerName }));
         resetLocal();
         break;
       case 'gameStarted':
@@ -51,7 +52,7 @@ export function init(): void {
         // scores/winner are already carried by the final stateUpdate
         break;
       case 'error':
-        showError(event.message);
+        showError(errorText(event.code, event.message));
         break;
     }
   });

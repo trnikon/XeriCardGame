@@ -1,12 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { init, connectionStatus, roomId, gameState, errorMessage } from './lib/store';
+  import { t, initLocale } from './lib/i18n';
   import Lobby from './components/Lobby.svelte';
   import RoomLobby from './components/RoomLobby.svelte';
   import GameTable from './components/GameTable.svelte';
+  import LanguageSwitcher from './components/LanguageSwitcher.svelte';
 
   onMount(() => {
     init();
+    initLocale();
   });
 
   const suits = [
@@ -32,14 +35,22 @@
   <!-- Vignette -->
   <div class="felt-vignette pointer-events-none fixed inset-0" aria-hidden="true"></div>
 
+  <!-- Header -->
+  <header
+    class="sticky top-0 z-40 flex h-12 items-center justify-between border-b border-white/10 bg-black/25 px-4 backdrop-blur-sm"
+  >
+    <span class="font-display text-xl font-extrabold text-gold">Xeri</span>
+    <LanguageSwitcher />
+  </header>
+
   <div class="relative">
     {#if $connectionStatus !== 'connected'}
-      <div class="flex h-screen items-center justify-center">
+      <div class="flex h-[calc(100vh-3rem)] items-center justify-center">
         <p class="font-display text-lg text-white/80">
           {#if $connectionStatus === 'disconnected'}
-            Disconnected — attempting to reconnect…
+            {$t('disconnected')}
           {:else}
-            Connecting to server…
+            {$t('connecting')}
           {/if}
         </p>
       </div>
@@ -54,7 +65,7 @@
 
   {#if $errorMessage}
     <div
-      class="fixed left-1/2 top-4 z-[80] -translate-x-1/2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-lg"
+      class="fixed left-1/2 top-16 z-[80] -translate-x-1/2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-lg"
     >
       {$errorMessage}
     </div>
