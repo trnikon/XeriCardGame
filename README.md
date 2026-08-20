@@ -64,8 +64,12 @@ VITE_BASE=/xeri/ npm run build --workspace client
 
 Then run the server with `CLIENT_DIST_PATH` pointing at that `client/dist` build
 (the Docker image already does this — build the image with the base baked in, or
-mount the prebuilt `dist`). Drop `nginx.conf` into `/etc/nginx/conf.d/` (or
-`/etc/nginx/sites-available/` + symlink), then `nginx -t && systemctl reload nginx`.
+mount the prebuilt `dist`).
+
+`nginx.conf` holds the two `location` blocks you need. `casualgamer.gr` already
+serves its own site, so **add those locations inside the existing
+`server { server_name casualgamer.gr; … }` block** (don't create a second server
+block for the same domain), then `nginx -t && systemctl reload nginx`.
 
 `nginx.conf` strips the `/xeri` prefix when forwarding (`/xeri/rooms` → `/rooms`,
 `/xeri/socket.io/` → `/socket.io/` with WebSocket upgrade headers), so the backend
