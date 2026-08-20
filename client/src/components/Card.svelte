@@ -6,7 +6,7 @@
   export let card: GameCard | null = null; // null = face-down
   export let onPlay: (() => void) | null = null;
   export let highlight = false;
-  export let size: 'sm' | 'md' | 'lg' = 'md';
+  export let size: 'xs' | 'sm' | 'md' | 'lg' = 'md';
   export let dealDelay: number | null = null;
 
   const SUITS: Record<GameCard['suit'], string> = {
@@ -23,9 +23,23 @@
     ? 'h-24 w-16 sm:h-28 sm:w-20'
     : size === 'sm'
       ? 'h-14 w-10'
-      : 'h-24 w-16';
-  $: suitSize = size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-xs' : 'text-xl';
-  $: rankSize = size === 'lg' ? 'text-base' : size === 'sm' ? 'text-xs' : 'text-sm';
+      : size === 'xs'
+        ? 'h-14 w-16'
+        : 'h-24 w-16';
+  $: suitSize = size === 'lg'
+    ? 'text-3xl'
+    : size === 'sm'
+      ? 'text-xs'
+      : size === 'xs'
+        ? 'text-xs'
+        : 'text-xl';
+  $: rankSize = size === 'lg'
+    ? 'text-base'
+    : size === 'sm'
+      ? 'text-[10px]'
+      : size === 'xs'
+        ? 'text-xs'
+        : 'text-sm';
 
   function onPointerDown(e: PointerEvent) {
     if (!clickable || !card) return;
@@ -80,7 +94,7 @@
     data-card-id={card.id}
     on:pointerdown={clickable ? onPointerDown : undefined}
     on:keydown={onKey}
-    class="card-face {dims} relative min-w-0 select-none rounded-lg border bg-white text-left shadow-card {isRed
+    class="card-face {dims} relative block min-w-0 select-none rounded-lg border bg-white text-left shadow-card {isRed
       ? 'border-red-200 text-red-600'
       : 'border-slate-200 text-slate-900'} {highlight ? 'ring-2 ring-gold' : ''} {clickable
       ? 'cursor-grab touch-none transition-transform hover:-translate-y-1 active:cursor-grabbing'
@@ -89,7 +103,7 @@
       : ''}"
     style={dealDelay !== null ? `animation-delay:${dealDelay}ms` : undefined}
   >
-    {#if size === 'sm'}
+    {#if size === 'xs'}
       <span class="absolute left-1 top-0.5 flex flex-col items-center leading-none">
         <span class="font-bold {rankSize}">{card.rank}</span>
         <span class="{suitSize}">{SUITS[card.suit]}</span>
