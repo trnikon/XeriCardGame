@@ -72,7 +72,7 @@
 
     <!-- Center: play pile (all cards face-up, top card on top) -->
     <section class="flex flex-1 items-center justify-center py-6">
-      <div class="flex flex-col items-center gap-1">
+      <div data-testid="play-pile" class="flex flex-col items-center gap-1">
         {#if state.playPile.length === 0}
           <div class="h-24 w-16 rounded-md border-2 border-dashed border-slate-600"></div>
         {:else}

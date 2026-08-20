@@ -26,13 +26,8 @@
   {/if}
 
   {#each view.xeriPile as xeri (xeri.id)}
-    <div class="relative" title="xeri">
-      <div class="rotate-90">
-        <Card card={xeri} size="sm" />
-      </div>
-      <span class="absolute -right-1 -top-1 rounded bg-gold px-1 text-[9px] font-bold text-slate-900">
-        ×
-      </span>
+    <div title="xeri">
+      <Card card={xeri} size="sm" />
     </div>
   {/each}
 </div>
