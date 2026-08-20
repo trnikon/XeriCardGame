@@ -52,6 +52,26 @@ Open http://localhost:5173 in two tabs.
 
 The first E2E run needs the browser installed: `npx playwright install chromium`.
 
+## Deploying behind nginx at a subpath
+
+To serve the app at `https://casualgamer.gr/xeri`, nginx reverse-proxies to the
+Node backend (unchanged, on `127.0.0.1:3000`) and the client is built with a
+matching base path:
+
+```bash
+VITE_BASE=/xeri/ npm run build --workspace client
+```
+
+Then run the server with `CLIENT_DIST_PATH` pointing at that `client/dist` build
+(the Docker image already does this — build the image with the base baked in, or
+mount the prebuilt `dist`). Drop `nginx.conf` into `/etc/nginx/conf.d/` (or
+`/etc/nginx/sites-available/` + symlink), then `nginx -t && systemctl reload nginx`.
+
+`nginx.conf` strips the `/xeri` prefix when forwarding (`/xeri/rooms` → `/rooms`,
+`/xeri/socket.io/` → `/socket.io/` with WebSocket upgrade headers), so the backend
+needs no changes. The client derives its REST and Socket.io paths from Vite's
+`base`, so the same source serves at `/` (standalone/Docker) or `/xeri/` (nginx).
+
 ## How to play (rules summary)
 
 Two players take turns capturing cards from a shared play pile. On your turn, **drag a card onto the pile**:
