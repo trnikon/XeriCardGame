@@ -25,7 +25,7 @@
       ? 'h-14 w-10'
       : 'h-24 w-16';
   $: suitSize = size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-xs' : 'text-xl';
-  $: rankSize = size === 'lg' ? 'text-base' : size === 'sm' ? 'text-[10px]' : 'text-sm';
+  $: rankSize = size === 'lg' ? 'text-base' : size === 'sm' ? 'text-xs' : 'text-sm';
 
   function onPointerDown(e: PointerEvent) {
     if (!clickable || !card) return;
@@ -89,8 +89,15 @@
       : ''}"
     style={dealDelay !== null ? `animation-delay:${dealDelay}ms` : undefined}
   >
-    <span class="absolute left-1.5 top-1 font-bold leading-none {rankSize}">{card.rank}</span>
-    <span class="absolute inset-0 flex items-center justify-center {suitSize}">{SUITS[card.suit]}</span>
-    <span class="absolute bottom-1 right-1.5 rotate-180 font-bold leading-none {rankSize}">{card.rank}</span>
+    {#if size === 'sm'}
+      <span class="absolute left-1 top-0.5 flex flex-col items-center leading-none">
+        <span class="font-bold {rankSize}">{card.rank}</span>
+        <span class="{suitSize}">{SUITS[card.suit]}</span>
+      </span>
+    {:else}
+      <span class="absolute left-1.5 top-1 font-bold leading-none {rankSize}">{card.rank}</span>
+      <span class="absolute inset-0 flex items-center justify-center {suitSize}">{SUITS[card.suit]}</span>
+      <span class="absolute bottom-1 right-1.5 rotate-180 font-bold leading-none {rankSize}">{card.rank}</span>
+    {/if}
   </button>
 {/if}
