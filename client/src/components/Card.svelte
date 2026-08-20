@@ -20,12 +20,12 @@
   $: clickable = onPlay !== null;
   $: isDraggingThis = card !== null && $dragState?.cardId === card.id;
   $: dims = size === 'lg'
-    ? 'h-20 w-14 sm:h-28 sm:w-20'
+    ? 'h-24 w-16 sm:h-28 sm:w-20'
     : size === 'sm'
       ? 'h-14 w-10'
-      : 'h-20 w-14 sm:h-24 sm:w-16';
-  $: suitSize = size === 'lg' ? 'text-2xl sm:text-3xl' : size === 'sm' ? 'text-xs' : 'text-lg sm:text-xl';
-  $: rankSize = size === 'lg' ? 'text-sm sm:text-base' : size === 'sm' ? 'text-[10px]' : 'text-xs sm:text-sm';
+      : 'h-24 w-16';
+  $: suitSize = size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-xs' : 'text-xl';
+  $: rankSize = size === 'lg' ? 'text-base' : size === 'sm' ? 'text-[10px]' : 'text-sm';
 
   function onPointerDown(e: PointerEvent) {
     if (!clickable || !card) return;
@@ -72,7 +72,7 @@
 </script>
 
 {#if card === null}
-  <div class="{dims} card-back rounded-md shadow-card"></div>
+  <div class="{dims} min-w-0 card-back rounded-md shadow-card"></div>
 {:else}
   <button
     type="button"
@@ -80,7 +80,7 @@
     data-card-id={card.id}
     on:pointerdown={clickable ? onPointerDown : undefined}
     on:keydown={onKey}
-    class="card-face {dims} relative select-none rounded-lg border bg-white text-left shadow-card {isRed
+    class="card-face {dims} relative min-w-0 select-none rounded-lg border bg-white text-left shadow-card {isRed
       ? 'border-red-200 text-red-600'
       : 'border-slate-200 text-slate-900'} {highlight ? 'ring-2 ring-gold' : ''} {clickable
       ? 'cursor-grab touch-none transition-transform hover:-translate-y-1 active:cursor-grabbing'

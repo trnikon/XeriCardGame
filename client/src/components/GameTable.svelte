@@ -144,7 +144,7 @@
 
       <div data-testid="play-pile" data-fx-anchor="pile" class="flex flex-col items-center gap-1">
         {#if state.playPile.length === 0}
-          <div class="flex h-20 w-14 items-center justify-center rounded-md border-2 border-dashed border-white/25 sm:h-24 sm:w-16"></div>
+          <div class="flex h-24 w-16 items-center justify-center rounded-md border-2 border-dashed border-white/25"></div>
         {:else}
           <div class="flex flex-col items-center">
             {#each state.playPile as card, i (card.id)}
@@ -164,18 +164,18 @@
 
     <!-- Me: talon (bottom-left) + hand + capture pile -->
     <section class="flex items-end justify-between pb-2 sm:pb-4">
-      <div class="flex w-20 flex-col items-start gap-1 sm:w-32">
+      <div class="flex w-10 shrink-0 flex-col items-start gap-1 sm:w-32">
         {#if state.deckCount > 0}
           <Card card={null} size="sm" />
         {:else}
           <div class="h-14 w-10 rounded-md border-2 border-dashed border-white/20"></div>
         {/if}
-        <span data-testid="deck-count" class="text-xs text-white/50"
+        <span data-testid="deck-count" class="text-[10px] text-white/50 sm:text-xs"
           >{$t('talon', { n: state.deckCount })}</span
         >
       </div>
 
-      <div data-testid="my-hand" class="flex -space-x-3">
+      <div data-testid="my-hand" class="flex min-w-0 -space-x-6 sm:-space-x-3">
         {#each myView.hand as card, i (card.id)}
           <Card
             {card}

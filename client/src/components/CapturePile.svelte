@@ -8,7 +8,7 @@
   $: faceDown = view.captureCount - view.xeriPile.length;
 </script>
 
-<div class="flex items-center gap-1">
+<div class="flex shrink-0 items-center gap-1">
   {#if faceDown > 0}
     <div class="relative">
       <Card card={null} size="sm" />
