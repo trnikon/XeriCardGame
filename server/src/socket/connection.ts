@@ -125,8 +125,8 @@ function handlePlayAgain(io: Server, socket: Socket, roomManager: RoomManager): 
     return;
   }
   const { room } = found;
-  if (!room.started) {
-    send(socket, { type: 'error', message: 'Game has not started' });
+  if (!room.started || !room.game || room.game.phase !== 'roundOver') {
+    send(socket, { type: 'error', message: 'Cannot restart right now' });
     return;
   }
 

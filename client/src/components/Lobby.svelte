@@ -1,0 +1,109 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { createRoom, joinRoom } from '../lib/store';
+  import { listRooms } from '../lib/api';
+  import type { OpenRoom } from '../lib/api';
+
+  let name = '';
+  let code = '';
+  let rooms: OpenRoom[] = [];
+  let loading = false;
+
+  async function refresh() {
+    loading = true;
+    try {
+      rooms = await listRooms();
+    } catch {
+      rooms = [];
+    } finally {
+      loading = false;
+    }
+  }
+
+  onMount(refresh);
+
+  function onCreate() {
+    if (!name.trim()) return;
+    createRoom(name.trim());
+  }
+
+  function onJoin(roomId: string) {
+    if (!name.trim()) return;
+    joinRoom(roomId, name.trim());
+  }
+
+  function onJoinByCode() {
+    if (!name.trim() || code.trim().length !== 4) return;
+    joinRoom(code.trim().toUpperCase(), name.trim());
+  }
+</script>
+
+<div class="mx-auto max-w-lg px-6 py-16">
+  <h1 class="text-center font-display text-5xl font-bold text-gold">Xeri</h1>
+  <p class="mt-2 text-center text-slate-300">Capture cards. Score points. Win the round.</p>
+
+  <div class="mt-10 space-y-4">
+    <input
+      bind:value={name}
+      placeholder="Your name"
+      class="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 text-lg outline-none focus:border-gold"
+    />
+
+    <button
+      on:click={onCreate}
+      disabled={!name.trim()}
+      class="w-full rounded-lg bg-gold py-3 text-lg font-semibold text-slate-900 transition hover:brightness-110 disabled:opacity-50"
+    >
+      Create Room
+    </button>
+
+    <div class="flex gap-2">
+      <input
+        bind:value={code}
+        placeholder="Code"
+        maxlength="4"
+        class="w-28 rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 text-center text-lg uppercase tracking-widest outline-none focus:border-gold"
+      />
+      <button
+        on:click={onJoinByCode}
+        disabled={!name.trim() || code.trim().length !== 4}
+        class="flex-1 rounded-lg bg-slate-700 py-3 font-semibold transition hover:bg-slate-600 disabled:opacity-50"
+      >
+        Join by Code
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-10">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold text-slate-300">Open Rooms</h2>
+      <button on:click={refresh} class="text-sm text-gold hover:underline">Refresh</button>
+    </div>
+
+    {#if loading}
+      <p class="mt-4 text-slate-400">Loading…</p>
+    {:else if rooms.length === 0}
+      <p class="mt-4 text-slate-400">No open rooms. Create one and invite a friend!</p>
+    {:else}
+      <ul class="mt-4 space-y-2">
+        {#each rooms as room (room.id)}
+          <li
+            class="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800 px-4 py-3"
+          >
+            <div>
+              <span class="font-mono text-lg tracking-widest text-gold">{room.id}</span>
+              <span class="ml-3 text-sm text-slate-400">{room.players[0] ?? 'Anonymous'}</span>
+            </div>
+            <button
+              on:click={() => onJoin(room.id)}
+              disabled={!name.trim()}
+              class="rounded-md bg-gold px-4 py-1.5 font-semibold text-slate-900 transition hover:brightness-110 disabled:opacity-50"
+            >
+              Join
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
+</div>
