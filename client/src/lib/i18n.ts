@@ -6,6 +6,7 @@ export type Params = Record<string, string | number>;
 const STORAGE_KEY = 'xeri.locale';
 
 const en: Record<string, string> = {
+  title: 'Xeri',
   connecting: 'Connecting to server…',
   disconnected: 'Disconnected — attempting to reconnect…',
   tagline: 'Capture cards. Score points. Win the round.',
@@ -60,6 +61,7 @@ const en: Record<string, string> = {
 };
 
 const el: Record<string, string> = {
+  title: 'Ξερή',
   connecting: 'Σύνδεση με τον διακομιστή…',
   disconnected: 'Αποσυνδεθήκατε — προσπάθεια επανασύνδεσης…',
   tagline: 'Μάζεψε χαρτιά. Πάρε πόντους. Κέρδισε τον γύρο.',
@@ -89,10 +91,10 @@ const el: Record<string, string> = {
   roundOver: 'Τέλος γύρου',
   hand: 'χέρι · {n}',
   pile: 'Σωρός · {n}',
-  talon: 'Ταλόν · {n}',
+  talon: 'Τράπουλα · {n}',
   dragHere: 'Σύρε ένα χαρτί εδώ',
   releaseToPlay: 'Άφησέ το για να παίξεις!',
-  xeriFx: 'ΞΕΡΙ!',
+  xeriFx: 'ΞΕΡΗ!',
   xeriTooltip: 'ξερή',
   capturedFx: 'Πιάστηκαν!',
   youWin: 'Κέρδισες!',
@@ -149,6 +151,7 @@ export function setLocale(next: Locale): void {
     /* storage may be unavailable */
   }
   document.documentElement.lang = next;
+  document.title = lookup('title', next);
 }
 
 export function initLocale(): void {
@@ -159,6 +162,7 @@ export function initLocale(): void {
     /* ignore */
   }
   document.documentElement.lang = get(locale);
+  document.title = lookup('title', get(locale));
 }
 
 // Map server error codes to translation keys.

@@ -39,7 +39,7 @@
   <header
     class="sticky top-0 z-40 flex h-12 items-center justify-between border-b border-white/10 bg-black/25 px-4 backdrop-blur-sm"
   >
-    <span class="font-display text-xl font-extrabold text-gold">Xeri</span>
+    <span class="font-display text-xl font-extrabold text-gold">{$t('title')}</span>
     <LanguageSwitcher />
   </header>
 

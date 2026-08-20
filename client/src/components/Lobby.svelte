@@ -40,7 +40,7 @@
 </script>
 
 <div class="mx-auto max-w-lg px-6 py-16">
-  <h1 class="text-center font-display text-5xl font-bold text-gold">Xeri</h1>
+  <h1 class="text-center font-display text-5xl font-bold text-gold">{$t('title')}</h1>
   <p class="mt-2 text-center text-slate-300">{$t('tagline')}</p>
 
   <div class="mt-10 space-y-4">
