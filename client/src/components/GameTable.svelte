@@ -12,7 +12,6 @@
 
   $: isMyTurn = state?.currentPlayer === me;
   $: roundOver = state?.phase === 'roundOver';
-  $: topCard = state && state.playPile.length > 0 ? state.playPile[state.playPile.length - 1] : null;
 
   $: winnerLabel = !state
     ? ''
@@ -71,30 +70,34 @@
       <div class="w-32 text-right text-sm text-slate-400">hand · {opponentView.handCount}</div>
     </section>
 
-    <!-- Center: talon + play pile -->
-    <section class="flex flex-1 items-center justify-center gap-12 py-8">
+    <!-- Center: play pile (all cards face-up, top card on top) -->
+    <section class="flex flex-1 items-center justify-center py-6">
       <div class="flex flex-col items-center gap-1">
-        {#if state.deckCount > 0}
-          <Card card={null} size="md" />
-        {:else}
+        {#if state.playPile.length === 0}
           <div class="h-24 w-16 rounded-md border-2 border-dashed border-slate-600"></div>
-        {/if}
-        <span data-testid="deck-count" class="text-xs text-slate-400">Talon · {state.deckCount}</span>
-      </div>
-
-      <div class="flex flex-col items-center gap-1">
-        {#if topCard}
-          <Card {topCard} size="lg" />
         {:else}
-          <div class="h-28 w-20 rounded-md border-2 border-dashed border-slate-600"></div>
+          <div class="flex flex-col items-center">
+            {#each state.playPile as card, i (card.id)}
+              <div class={i === 0 ? '' : '-mt-16'}>
+                <Card {card} size="md" />
+              </div>
+            {/each}
+          </div>
         {/if}
         <span class="text-xs text-slate-400">Pile · {state.playPile.length}</span>
       </div>
     </section>
 
-    <!-- Me -->
-    <section class="flex items-center justify-between pb-4">
-      <div class="w-32 text-sm text-slate-400">hand · {myView.hand.length}</div>
+    <!-- Me: talon (bottom-left) + hand + capture pile -->
+    <section class="flex items-end justify-between pb-4">
+      <div class="flex w-32 flex-col items-start gap-1">
+        {#if state.deckCount > 0}
+          <Card card={null} size="sm" />
+        {:else}
+          <div class="h-14 w-10 rounded-md border-2 border-dashed border-slate-600"></div>
+        {/if}
+        <span data-testid="deck-count" class="text-xs text-slate-400">Talon · {state.deckCount}</span>
+      </div>
 
       <div data-testid="my-hand" class="flex -space-x-3">
         {#each myView.hand as card (card.id)}
